@@ -27,5 +27,4 @@ management:
     metrics:
       export:
         api-key: ""
-        application-key: ""
-        uri: "https://app.datadoghq.com"
+        uri: https://api.datadoghq.com
