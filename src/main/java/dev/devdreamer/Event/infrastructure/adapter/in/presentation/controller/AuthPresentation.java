@@ -5,6 +5,7 @@ import dev.devdreamer.Event.application.port.in.LogoutUseCase;
 import dev.devdreamer.Event.application.port.in.SignUpUseCase;
 import dev.devdreamer.Event.infrastructure.adapter.in.presentation.dto.*;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -41,6 +42,7 @@ public class AuthPresentation {
     @PostMapping("/logout")
     @Transactional
     @Operation(summary = "Log out and revoke the current access token")
+    @SecurityRequirement(name = "bearerAuth")
     public ResponseEntity<Map<String, String>> logout(JwtAuthenticationToken authentication) {
         logoutUseCase.execute(authentication.getToken().getId(), authentication.getToken().getExpiresAt());
         return ResponseEntity.ok(Map.of("message", "Logged out"));
