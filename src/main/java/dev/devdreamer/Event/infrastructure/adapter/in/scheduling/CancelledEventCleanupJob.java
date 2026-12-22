@@ -1,6 +1,7 @@
 package dev.devdreamer.Event.infrastructure.adapter.in.scheduling;
 
 import dev.devdreamer.Event.application.port.in.DeleteExpiredCancelledEventsUseCase;
+import io.micrometer.core.annotation.Timed;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -14,6 +15,7 @@ public class CancelledEventCleanupJob {
     }
 
     @Scheduled(fixedDelayString = "${events.cleanup.delay:30000}")
+    @Timed(value = "event.delete")
     public void deleteExpiredCancelledEvents() {
         cleanupUseCase.execute();
     }

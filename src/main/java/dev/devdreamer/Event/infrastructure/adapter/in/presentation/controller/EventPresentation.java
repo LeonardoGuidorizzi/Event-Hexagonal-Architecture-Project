@@ -7,6 +7,7 @@ import dev.devdreamer.Event.infrastructure.adapter.in.presentation.dto.CreateEve
 import dev.devdreamer.Event.infrastructure.adapter.in.presentation.dto.EventResponse;
 import dev.devdreamer.Event.infrastructure.adapter.in.presentation.dto.PageResponse;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.micrometer.core.annotation.Timed;
 import jakarta.validation.Valid;
@@ -22,6 +23,7 @@ import java.util.UUID;
 @Controller
 @RequestMapping("api/v1/event")
 @Tag(name = "Events", description = "Create and manage events")
+@SecurityRequirement(name = "bearerAuth")
 public class EventPresentation {
 
     private final CreateEventUseCase createEventUseCase;
@@ -46,6 +48,7 @@ public class EventPresentation {
 
     @PostMapping()
     @Operation(summary = "Create an event", description = "Creates an event using the supplied details.")
+    @Timed(value = "event.create", description = "Time to create an event")
     public ResponseEntity<EventResponse> createEvent (@Valid @RequestBody CreateEventRequest request, JwtAuthenticationToken authentication){
         var command = mapper.toCommand(request, userId(authentication));
         var event = createEventUseCase.execute(command);
@@ -54,6 +57,7 @@ public class EventPresentation {
 
     @GetMapping("getAll")
     @Operation(summary = "Find all events", description = "Shows all events")
+    @Timed(value = "event.getAll", description = "Time to find all events")
     public ResponseEntity<PageResponse<EventResponse>> getAllEvents(
             @RequestParam(required = false) String status,
             @RequestParam(required = false) String name,
@@ -73,16 +77,17 @@ public class EventPresentation {
     }
 
 
-    @Timed(value = "PublishEventEndPoint", description = "it shows how long it takes to give the publish result")
+    @Timed(value = "event.publish", description = "Time to publish the event")
     @PostMapping("publish/{id}")
     @Operation(summary = "Publish an event", description = "Publishes the event identified by its ID.")
     public ResponseEntity<EventResponse> publishEvent(@PathVariable String id, JwtAuthenticationToken authentication){
         var event = publishEventUseCase.execute(id, userId(authentication));
         return ResponseEntity.status(HttpStatus.OK).body(mapper.toResponse(event));
     }
-    @Timed(value = "CancelEventEndPoint", description = "it shows how long it takes to give the cancel result")
+
     @PostMapping("cancel/{id}")
     @Operation(summary = "Cancel an event", description = "Cancels the event identified by its ID.")
+    @Timed(value = "event.cancel", description = "Time to cancel the event")
     public ResponseEntity<EventResponse> cancelEvent(@PathVariable String id, JwtAuthenticationToken authentication){
         var event = cancelEventUseCase.execute(id, userId(authentication));
         return ResponseEntity.status(HttpStatus.OK).body(mapper.toResponse(event));
@@ -90,6 +95,7 @@ public class EventPresentation {
 
     @DeleteMapping("{id}")
     @Operation(summary = "Delete an event", description = "Deletes the event identified by its ID.")
+    @Timed(value = "event.delete", description = "Time to delete the event")
     public ResponseEntity<Void> deleteEvent(@PathVariable String id, JwtAuthenticationToken authentication) {
         deleteEventUseCase.execute(id, userId(authentication));
         return ResponseEntity.noContent().build();
@@ -97,6 +103,7 @@ public class EventPresentation {
 
     @PutMapping("{id}")
     @Operation(summary = "Update an event", description = "Updates an event while it is in draft status.")
+    @Timed(value = "event.update", description = "Time to update the event")
     public ResponseEntity<EventResponse> updateEvent(
             @PathVariable String id,
             @Valid @RequestBody CreateEventRequest request,
@@ -109,6 +116,7 @@ public class EventPresentation {
     @PostMapping("{id}/sign-up")
     @Transactional
     @Operation(summary = "Sign up for an event")
+    @Timed(value = "event.publish", description = "Time to publish the event")
     public ResponseEntity<EventResponse> signUpForEvent(@PathVariable String id, JwtAuthenticationToken authentication) {
         var event = signUpForEventUseCase.execute(id, authentication.getToken().getSubject());
         return ResponseEntity.ok(mapper.toResponse(event));
